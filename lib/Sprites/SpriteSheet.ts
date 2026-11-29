@@ -58,28 +58,29 @@ export default class SpriteSheet implements Iterable<vector2D> {
      * Loads the Spritesheet image. Once the spritesheet has been successfully loaded (see {@link ready} property), subsequent calls will perform no action.
      */
     public async Load() {
-        if (this._loader) {
-            return await this._loader;
-        }
-        else if (this._ready) {
+        if (this._ready) {
             return;
         }
-        this._loader = new Promise(async (resolve, reject) => {
+        else if (this._loader) {
+            await this._loader;
+        }
+        this._loader = new Promise<void>(async (resolve, reject) => {
             this.Image.src = this._source;
             try {
                 await this.Image.decode();
             }
             catch (e) {
                 console.error(`Error while loading spritesheet from ${this._source}.`);
-                throw e;
+                reject(e);
             }
             this._height = this.Image.height;
             this._width = this.Image.width;
             this.IndexSpritesheet();
             this._ready = true;
             this._loader = undefined;
+            resolve();
         });
-        return await this._loader; 
+        await this._loader;
     }
 
     /**
