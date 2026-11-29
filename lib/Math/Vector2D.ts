@@ -14,6 +14,8 @@ const test: vector2D = new vec2(2, 3);
 export const RAD: number = Math.PI / 180.0;
 export const DEG: number = 180.0 / Math.PI;
 
+export const MAX_RAD: number = Math.PI * 2;
+
 export function degToRad(deg: number): number {
     return deg * RAD;
 }
