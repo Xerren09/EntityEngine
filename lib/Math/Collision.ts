@@ -1,4 +1,4 @@
-import type { circle2D, vector2D } from "../Types/Types.js";
+import type { ReadonlyVector2D, circle2D, vector2D } from "../Types/Types.js";
 import { Vector2D } from "./Vector2D.js";
 
 /**
@@ -19,7 +19,7 @@ import { Vector2D } from "./Vector2D.js";
  * ```
  * Checks if any edges intersect or if any vertex of EFGH is within ABCD.
  */
-export function polyIntersect(self: vector2D[], target: vector2D[]) : boolean {
+export function polyIntersect(self: ReadonlyVector2D[], target: ReadonlyVector2D[]) : boolean {
     const selfCount = self.length;
     const targetCount = target.length;
     for (let tv_index = 0; tv_index < targetCount; tv_index++) {
@@ -61,7 +61,7 @@ export function polyIntersect(self: vector2D[], target: vector2D[]) : boolean {
  * ```
  * @returns 
  */
-export function isLeftOfLine(v: vector2D, w: vector2D, p: vector2D): boolean {
+export function isLeftOfLine(v: ReadonlyVector2D, w: ReadonlyVector2D, p: ReadonlyVector2D): boolean {
     const first = (w.x - v.x) * (p.y - v.y);
     const second = (w.y - v.y) * (p.x - v.x);
     return (first > second);
@@ -78,7 +78,7 @@ export function isLeftOfLine(v: vector2D, w: vector2D, p: vector2D): boolean {
  * A*
  * ```
  */
-export function lineIntersect(a: vector2D, b: vector2D, c: vector2D, d: vector2D): boolean {
+export function lineIntersect(a: ReadonlyVector2D, b: ReadonlyVector2D, c: ReadonlyVector2D, d: ReadonlyVector2D): boolean {
     return (isLeftOfLine(a, c, d) !== isLeftOfLine(b, c, d)) && (isLeftOfLine(a, b, c) !== isLeftOfLine(a, b, d));
 }
 
@@ -122,7 +122,7 @@ export function circlePolyIntersect(a: circle2D, b: vector2D[]): boolean {
  * @param p The point to measure distance from.
  * @returns The distance between P and V->W.
  */
-export function distanceToSegment(v: vector2D, w: vector2D, p: vector2D): number {
+export function distanceToSegment(v: ReadonlyVector2D, w: ReadonlyVector2D, p: ReadonlyVector2D): number {
     return Math.sqrt(distanceToSegmentSquared(v, w, p));
 }
 
@@ -133,7 +133,7 @@ export function distanceToSegment(v: vector2D, w: vector2D, p: vector2D): number
  * @param p The point to measure distance from.
  * @returns The distance squared between P and V->W.
  */
-export function distanceToSegmentSquared(v: vector2D, w: vector2D, p: vector2D): number {
+export function distanceToSegmentSquared(v: ReadonlyVector2D, w: ReadonlyVector2D, p: ReadonlyVector2D): number {
     const lineLengthSquared = Vector2D.distanceSquared(v, w);
     if (lineLengthSquared === 0) {
         return Vector2D.distanceSquared(p, v);

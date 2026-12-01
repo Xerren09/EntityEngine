@@ -1,15 +1,4 @@
-import { vector2D } from "../Types/Types.js";
-
-class vec2 {
-    public x: number;
-    public y: number;
-    constructor(x: number, y: number) {
-        this.x = x;
-        this.y = y;
-    }
-}
-
-const test: vector2D = new vec2(2, 3);
+import type { ReadonlyVector2D, vector2D } from "../Types/Types.js";
 
 export const RAD: number = Math.PI / 180.0;
 export const DEG: number = 180.0 / Math.PI;
@@ -28,13 +17,13 @@ export function radToDeg(rad: number): number {
  * Static class providing vector operatons.
  */
 export class Vector2D {
-    public static equals(v1: vector2D, v2: vector2D): boolean {
+    public static equals(v1: ReadonlyVector2D, v2: ReadonlyVector2D): boolean {
         return (v1.x === v2.x && v1.y === v2.y);
     }
 
-    public static equalf(v1: vector2D, v2: vector2D, tolerance = Number.EPSILON): boolean {
-        const x = Math.abs(v1.x - v2.x) <= (Number.MAX_VALUE, Number.EPSILON * Math.max(v1.x, v2.x));
-        const y = Math.abs(v1.y - v2.y) <= (Number.EPSILON * Math.max(v1.y, v2.y));
+    public static equalf(v1: ReadonlyVector2D, v2: ReadonlyVector2D, tolerance = Number.EPSILON): boolean {
+        const x = Math.abs(v1.x - v2.x) <= (Number.MAX_VALUE, tolerance * Math.max(v1.x, v2.x));
+        const y = Math.abs(v1.y - v2.y) <= (tolerance * Math.max(v1.y, v2.y));
         return x && y;
     }
 
@@ -44,14 +33,14 @@ export class Vector2D {
      * @param end 
      * @returns 
      */
-    public static distance(start: vector2D, end: vector2D): number {
+    public static distance(start: ReadonlyVector2D, end: ReadonlyVector2D): number {
         // Do not use Math.hypot, it is extremely slow on chromium
         const x = (start.x - end.x);
         const y = (start.y - end.y);
         return Math.sqrt((x*x) + (y*y));
     }
 
-    public static distanceSquared(start: vector2D, end: vector2D): number {
+    public static distanceSquared(start: ReadonlyVector2D, end: ReadonlyVector2D): number {
         const x = (start.x - end.x);
         const y = (start.y - end.y);
         return (x * x) + (y * y);
@@ -62,11 +51,11 @@ export class Vector2D {
      * @param vector 
      * @returns 
      */
-    public static magnitude(vector: vector2D): number {
+    public static magnitude(vector: ReadonlyVector2D): number {
         return Math.sqrt((vector.x * vector.x) + (vector.y * vector.y));
     }
 
-    public static lengthSquared(vector: vector2D): number {
+    public static lengthSquared(vector: ReadonlyVector2D): number {
         return (vector.x * vector.x) + (vector.y * vector.y);
     }
 
@@ -75,7 +64,7 @@ export class Vector2D {
      * @param vector 
      * @returns 
      */
-    public static normalise(vector: vector2D): vector2D {
+    public static normalise(vector: ReadonlyVector2D): vector2D {
         const magnitude = this.magnitude(vector);
         return {
             x: vector.x / magnitude,
@@ -89,14 +78,14 @@ export class Vector2D {
      * @param v2 
      * @returns 
      */
-    public static add(v1: vector2D, v2: vector2D): vector2D {
+    public static add(v1: ReadonlyVector2D, v2: ReadonlyVector2D): vector2D {
         return {
             x: v1.x + v2.x,
             y: v1.y + v2.y
         }
     }
 
-    public static subtract(v1: vector2D, v2: vector2D): vector2D {
+    public static subtract(v1: ReadonlyVector2D, v2: ReadonlyVector2D): vector2D {
         return {
             x: v1.x - v2.x,
             y: v1.y - v2.y
@@ -109,7 +98,7 @@ export class Vector2D {
      * @param v2 
      * @returns 
      */
-    public static dot(v1: vector2D, v2: vector2D): number {
+    public static dot(v1: ReadonlyVector2D, v2: ReadonlyVector2D): number {
         return ((v1.x * v2.x) + (v1.y * v2.y));
     }
 
@@ -120,7 +109,7 @@ export class Vector2D {
      * @param angle The angle of rotation in radians
      * @returns 
      */
-    public static rotate(v: vector2D, p: vector2D, angle: number) {
+    public static rotate(v: ReadonlyVector2D, p: ReadonlyVector2D, angle: number) {
         const sin = Math.sin(angle);
         const cos = Math.cos(angle);
         return {
@@ -135,7 +124,7 @@ export class Vector2D {
      * @param scalar 
      * @returns 
      */
-    public static scale(v: vector2D, scalar: number): vector2D {
+    public static scale(v: ReadonlyVector2D, scalar: number): vector2D {
         return {
             x: v.x * scalar,
             y: v.y * scalar
@@ -149,7 +138,7 @@ export class Vector2D {
      * @param max 
      * @returns 
      */
-    public static clamp(v: vector2D, min: vector2D, max: vector2D): vector2D {
+    public static clamp(v: ReadonlyVector2D, min: ReadonlyVector2D, max: ReadonlyVector2D): vector2D {
         return { x: clamp(v.x, min.x, max.x), y: clamp(v.y, min.y, max.y) };
     }
 
@@ -158,7 +147,7 @@ export class Vector2D {
      * @param v 
      * @returns 
      */
-    public static negate(v: vector2D): vector2D {
+    public static negate(v: ReadonlyVector2D): vector2D {
         return { x: -v.x, y: -v.y };
     }
 
@@ -178,7 +167,7 @@ export class Vector2D {
         }
     }
 
-    public static copy(v: vector2D): vector2D {
+    public static copy(v: ReadonlyVector2D): vector2D {
         return {
             x: v.x,
             y: v.y

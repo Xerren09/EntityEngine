@@ -37,17 +37,18 @@ export default class EntityGroup {
     public IsIntersecting(target: Entity): boolean {
         for (const item of this._items) {
             let res = item.IsIntersecting(target);
-            if (res == true) {
-                return res;
+            if (res) {
+                return true;
             }
         }
+        return false;
     }
 
     public GetIntersections(target: Entity): Entity[] {
         let res: Entity[] = [];
         for (const item of this._items) {
             let chk = item.IsIntersecting(target);
-            if (chk == true) {
+            if (chk) {
                 res.push(item);
             }
         }

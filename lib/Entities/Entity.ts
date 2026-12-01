@@ -4,7 +4,8 @@ import type Sprite from '../Sprites/Sprite.js';
 import type { IEntityAttribute, vector2D } from '../Types/Types.js';
 import type { Collider } from './Collision/Colliders/Collider.js';
 import { CollisionResolver } from './Collision/Resolver.js';
-import { type EntityManager } from './Entities.js';
+import { type EntityManager } from './Manager.js';
+
 
 
 /**

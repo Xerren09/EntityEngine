@@ -44,7 +44,7 @@ export abstract class TextureResource {
      * 
      */
     public get tileSize() : vector2D {
-        return this._tileSize;
+        return { x: this._tileSize.x, y: this._tileSize.y };
     }
 
     protected _source?: SpriteSheet;

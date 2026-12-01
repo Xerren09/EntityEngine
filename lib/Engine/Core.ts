@@ -1,4 +1,4 @@
-import { EntityManager } from "../Entities/Entities.js";
+import { EntityManager } from "../Entities/Manager.js";
 import { CanvasRenderer } from "../Graphics/CanvasRenderer.js";
 import Render from "../Graphics/Renderer.js";
 import { FrameTime, EngineTiming } from "./Timing.js";
