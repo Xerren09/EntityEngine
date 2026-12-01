@@ -6,9 +6,8 @@ export class EngineTiming {
     private _targetFrametimeAllocation: number = (1000 / this._targetFramerate);
     private _targetFrametimeAllocationEnough: boolean = true;
 
-    private _frameTimeRollingAverageIndex: number = -1;
-    private _frameTimeRollingAverageArr: number[] = new Array(this._targetFramerate);
-    private _frameTimeAverage: number = 0;
+    private _frameAverage: RollingAverage = new RollingAverage(this._targetFramerate);
+    private _frameRenderAverage: RollingAverage = new RollingAverage(this._targetFramerate);
 
     private _frameDelta: number = 0;
     private _frameDeltaMs: number = 0;
@@ -29,7 +28,8 @@ export class EngineTiming {
     public set targetFramerate(value: number) {
         this._targetFramerate = value;
         this._targetFrametimeAllocation = 1000 / value;
-        this._frameTimeRollingAverageArr.length = value;
+        this._frameAverage.size = value;
+        this._frameRenderAverage.size = value;
     }
 
     /**
@@ -100,7 +100,11 @@ export class EngineTiming {
      * The one second rolling average of total frame execution times.
      */
     public get frameTimeAverage(): number {
-        return this._frameTimeAverage;
+        return this._frameAverage.value;
+    }
+
+    public get frameRenderAverage(): number {
+        return this._frameRenderAverage.value;
     }
 
     /**
@@ -120,16 +124,6 @@ export class EngineTiming {
         if (islowAccuracy) {
             console.warn("Your browser is using a reduced accuracy timing API; some engine timing statistics may be inaccurate.");
         }
-    }
-
-    private getFrameTimeAverage(): number {
-        let i = 0;
-        let avg = 0;
-        while (i < this._frameTimeRollingAverageArr.length) {
-            avg += this._frameTimeRollingAverageArr[i];
-            i++;
-        }
-        return avg / this._frameTimeRollingAverageArr.length;
     }
 
     public frameStart(time?: number) {
@@ -159,9 +153,8 @@ export class EngineTiming {
         // Calculate custom render timing
         this._customRenderTimeLength = time - (this._frameStart + this._cycleExecuteTime + this._renderTime);
         // Calculate rolling average
-        this._frameTimeRollingAverageIndex = (this._frameTimeRollingAverageIndex + 1) % this._frameTimeRollingAverageArr.length;
-        this._frameTimeRollingAverageArr[this._frameTimeRollingAverageIndex] = this._totalFrameTime;
-        this._frameTimeAverage = this.getFrameTimeAverage();
+        this._frameAverage.addValue(this._totalFrameTime);
+        this._frameRenderAverage.addValue(this._renderTime);
     }
 
     /**
@@ -264,4 +257,42 @@ export class FrameTime {
 
 FrameTime.prototype.valueOf = function () {
     return this.delta;
+}
+
+class RollingAverage {
+    private _arr: number[] = [];
+    private _index: number = -1;
+    private _value: number = 0;
+
+    public get size(): number {
+        return this._arr.length;
+    }
+
+    public set size(value: number) {
+        this._arr.length = value;
+    }
+
+    public get value(): number {
+        return this._value;
+    }
+
+    constructor(size: number) {
+        this.size = size;
+    }
+
+    public addValue(value: number) {
+        this._index = (this._index + 1) % this._arr.length;
+        this._arr[this._index] = value;
+        this._value = this.calcAverage();
+    }
+
+    private calcAverage(): number {
+        let i = 0;
+        let avg = 0;
+        while (i < this._arr.length) {
+            avg += this._arr[i];
+            i++;
+        }
+        return avg / this._arr.length;
+    }
 }
