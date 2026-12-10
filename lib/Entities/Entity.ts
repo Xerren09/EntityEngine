@@ -1,20 +1,18 @@
-import { degToRad, RAD, radToDeg, Vector2D } from '../Math/Vector2D.js';
+import type { IEntityAttribute, ReadonlyVector2D, vector2D } from '../Types/Types.js';
+import type { EntityManager } from './Manager.js';
+import { Vector2D } from '../Math/Vector2D.js';
+import type { TextureResource } from '../Sprites/TextureResource.js';
 import type AnimatedSprite from '../Sprites/AnimatedSprite.js';
 import type Sprite from '../Sprites/Sprite.js';
-import type { IEntityAttribute, vector2D } from '../Types/Types.js';
 import type { Collider } from './Collision/Colliders/Collider.js';
 import { CollisionResolver } from './Collision/Resolver.js';
-import { type EntityManager } from './Manager.js';
-
-
+import { Transform2D } from '../Math/Transform2D.js';
 
 /**
  * The basic building blocks of the game, entities serve as game objects that can render textures, move around, and interact with other entities.
  */
 export default class Entity {
-    protected _position: vector2D = { x: 0, y: 0 };
-    private _rotation: number = 0;
-    private _rotationDeg: number = 0;
+    protected _transform: Transform2D;
     protected _renderSize: vector2D = { x: 0, y: 0 };
 
     /**
@@ -32,44 +30,25 @@ export default class Entity {
      * See {@link IEntityAttribute} for more.
      */
     public attributes: IEntityAttribute[] = [];
-    /**
-     * The entity's position. This is the center of the entity's rendering rect. See {@link Entity.RenderSize}.
-     */
-    public get Position(): vector2D {
-        return {...this._position};
-    }
-    public set Position(val: vector2D) {
-        this._position.x = val.x;
-        this._position.y = val.y;
-        this.updateAttributes();
-    }
 
     /**
-     * Rotation in radians.
+     * The entity's transform. This controls rotation, position, and scaling.
      */
-    public get Rotation() {
-        return this._rotation;
+    public get transform(): Transform2D {
+        return this._transform;
     }
-    public set Rotation(val: number) {
-        this._rotation = val;
-        this._rotationDeg = radToDeg(val);
-        this.updateAttributes();
-    }
-    /**
-     * Rotation in degrees.
-     */
-    public get RotationDeg() {
-        return this._rotationDeg;
-    }
-    public set RotationDeg(val: number) {
-        this.Rotation = degToRad(val % 360);
+
+    public set transform(value: Transform2D) {
+        this._transform = value;
     }
 
     /**
      * The entity's rendering rect size. This is the size of the rect that will be filled with {@link Entity.Sprite}.
+     * 
+     * *Creates a new vector2.*
      */
     public get RenderSize(): vector2D {
-        return {...this._renderSize};
+        return { x: this._renderSize.x, y: this._renderSize.y};
     }
     public set RenderSize(val: vector2D) {
         this._renderSize.x = val.x;
@@ -93,8 +72,12 @@ export default class Entity {
     /**
      * @param id The entity's unique ID. Note that this only has to be unique within a given Engine instance. ID collisions will be checked when adding the entity to an instance.
      */
-    constructor(id: string) {
+    constructor(id: string, transform?: Transform2D, renderSize?: ReadonlyVector2D, sprite?: TextureResource) {
         this.ID = id;
+        this._transform = transform ?? new Transform2D();
+        this._renderSize.x = renderSize?.x ?? 0;
+        this._renderSize.y = renderSize?.y ?? 0;
+        this.Sprite = sprite;
     }
 
     /**
@@ -108,8 +91,8 @@ export default class Entity {
         if (isNaN(vector.y)) {
             vector.y = 0;
         }
-        this._position.x += vector.x;
-        this._position.y += vector.y;
+        this.transform.x += vector.x;
+        this.transform.y += vector.y;
     }
 
     /**
@@ -125,11 +108,11 @@ export default class Entity {
      * @param step The number of pixels the entity should move per call.
      */
     public MoveTowards(targetCoordinates: vector2D, step: number) {
-        if (Vector2D.equalf(this._position, targetCoordinates)) {
+        if (Vector2D.equalf(this.transform.position, targetCoordinates)) {
             return;
         }
-        let dx = targetCoordinates.x - (this._position.x);
-        let dy = targetCoordinates.y - (this._position.y);
+        let dx = targetCoordinates.x - (this.transform.x);
+        let dy = targetCoordinates.y - (this.transform.y);
         // Get distance between this and target
         const length = Math.sqrt((dx * dx) + (dy * dy));
         // Normalise
@@ -137,14 +120,13 @@ export default class Entity {
         dy = dy / length;
         // distance check to stop wiggle
         if (length >= step) {
-            this._position.x += dx * step;
-            this._position.y += dy * step;
+            this.transform.x += dx * step;
+            this.transform.y += dy * step;
         }
         else {
-            this._position.x = targetCoordinates.x;
-            this._position.y = targetCoordinates.y;
+            this.transform.x = targetCoordinates.x;
+            this.transform.y = targetCoordinates.y;
         }
-        this.updateAttributes();
     }
 
     /**

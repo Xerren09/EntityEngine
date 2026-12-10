@@ -57,8 +57,8 @@ function canSkipIntersectionCheck(a: Entity, b: Entity): boolean {
     const a_r = a.Collider === undefined ? 0 : a.Collider["_boundingCircleRadius"];
     const b_r = b.Collider === undefined ? 0 : b.Collider["_boundingCircleRadius"];
 
-    const apos = a["_position"];
-    const bpos = b["_position"];
+    const apos = a.transform;
+    const bpos = b.transform;
 
     const x = (apos.x - bpos.x);
     const y = (apos.y - bpos.y);

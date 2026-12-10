@@ -36,7 +36,7 @@ export class CircleCollider extends Collider {
     protected resolve(a: Entity): circle2D {
         return {
             radius: this.radius,
-            position: Vector2D.add(a["_position"], this.offset)
+            position: Vector2D.add(a.transform, this.offset)
         }
     }
 }

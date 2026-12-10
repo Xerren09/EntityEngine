@@ -9,7 +9,7 @@ export default function Render(renderer: CanvasRenderer, entities: EntityManager
     /**
      * The main rendering context, belonging to the renderer's attached canvas.
      */
-    const ctx = renderer.context;
+    let ctx: RenderingContext2D = renderer.context;
     ctx.clearRect(0, 0, renderer.canvas.width, renderer.canvas.height);
     const list = entities.List;
     const length = list.length;
@@ -25,15 +25,16 @@ export default function Render(renderer: CanvasRenderer, entities: EntityManager
             sprite["nextFrame"]();
         }
         ctx.globalAlpha = alpha;
-        const pos = entity["_position"];
-        const rot = entity.Rotation;
+        const x = entity.transform.x;
+        const y = entity.transform.y;
+        const rot = entity.transform.rotation;
         const renderSize = entity["_renderSize"];
         // Calculate rendering origin, in real world space if no rotation is applied, otherwise use canvas 0,0
-        const rox = (rot !== 0 ? 0 : pos.x) - (renderSize.x / 2);
-        const roy = (rot !== 0 ? 0 : pos.y) - (renderSize.y / 2);
+        const rox = (rot !== 0 ? 0 : x) - (renderSize.x / 2);
+        const roy = (rot !== 0 ? 0 : y) - (renderSize.y / 2);
         // If the object is rotated, rotate the canvas and then move its origin to the object's coordinates
         if (rot !== 0) {
-            ctx.translate(pos.x, pos.y);
+            ctx.translate(x, y);
             ctx.rotate(rot);
         }
         ctx.translate(rox, roy);

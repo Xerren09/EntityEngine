@@ -36,7 +36,7 @@ export class RectCollider extends Collider {
     }
 
     protected resolve(a: Entity): vector2D[] {
-        const point: vector2D = a["_position"];
+        const point: vector2D = a.transform;
         const vertexOffset: vector2D = { x: this.rectSize.x / 2, y: this.rectSize.y / 2 };
         const vertices = [
             {
@@ -56,7 +56,7 @@ export class RectCollider extends Collider {
                 y: point.y + vertexOffset.y
             }
         ];
-        return rotatePolygon(vertices, point, a.Rotation);
+        return rotatePolygon(vertices, point, a.transform.rotation);
     }
 }
 
