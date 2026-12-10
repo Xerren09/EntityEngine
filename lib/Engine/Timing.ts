@@ -288,11 +288,16 @@ class RollingAverage {
 
     private calcAverage(): number {
         let i = 0;
+        let used = 0;
         let avg = 0;
         while (i < this._arr.length) {
-            avg += this._arr[i];
+            const v = this._arr[i];
+            if (v !== undefined) {
+                avg += v;
+                used++;
+            }
             i++;
         }
-        return avg / this._arr.length;
+        return avg / used;
     }
 }
