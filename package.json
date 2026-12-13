@@ -1,7 +1,7 @@
 {
     "scripts": {
-        "build:es": "tsc --emitDeclarationOnly && node ./esbuild.config.js",
-        "build": "tsc --build",
+        "build:es": "tsc --noEmit && node ./esbuild.config.mjs",
+        "build": "tsc --build && node ./esbuild.package.config.mjs",
         "clean": "tsc --build --clean"
     },
     "devDependencies": {
@@ -16,5 +16,6 @@
         ".": "./index.js",
         "./rendering": "./lib/Graphics/Renderer.js",
         "./math": "./lib/Math/Collision.js"
-    }
+    },
+    "type": "module"
 }

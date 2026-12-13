@@ -44,5 +44,5 @@ export interface IEntityAttribute {
     /**
      * Called when the attached entity's position or rotation is changed.
      */
-    onTransformChange(): void;
+    //onTransformChange(): void;
 }

@@ -1,5 +1,5 @@
-import type { ReadonlyVector2D, circle2D, vector2D } from "../Types/Types.js";
-import { Vector2D } from "./Vector2D.js";
+import type { AABB, ReadonlyVector2D, vector2D } from "../Types/Types.js";
+import { ensureRefVector2ArraySize, Vector2D } from "./Vector2D.js";
 
 /**
  * Checks if two simple plygons whose vertices are declared clockwise intersect. 
@@ -30,12 +30,14 @@ export function polyIntersect(self: ReadonlyVector2D[], target: ReadonlyVector2D
         for (let sv_index = 0; sv_index < selfCount; sv_index++) {
             const a = self[sv_index];
             const b = self[(sv_index + 1) % selfCount];
-            if (lineIntersect(a, b, c, d)) {
-                doEdgesIntersect = true;
-                break;
-            }
             if (isLeftOfLine(a, b, c) == false) {
                 isPointWithinSelf = false;
+                break;
+            }
+            //the second part is checked against true because we already check that leftOfLine previously,
+            //and this method is only called if it was true.
+            if ((isLeftOfLine(a, c, d) !== isLeftOfLine(b, c, d)) && (isLeftOfLine(a, b, d) !== true)) {
+                doEdgesIntersect = true;
                 break;
             }
         }
@@ -96,17 +98,17 @@ export function lineIntersect(a: ReadonlyVector2D, b: ReadonlyVector2D, c: Reado
  *         \___/
  * ```
  */
-export function circlePolyIntersect(a: circle2D, b: vector2D[]): boolean {
+export function circlePolyIntersect(a: ReadonlyVector2D, ar: number, b: ReadonlyVector2D[]): boolean {
     let isInsideRect: boolean = true;
     let isWithinRadius: boolean = false;
-    const radius2 = a.radius * a.radius;
+    const radius2 = ar * ar;
     for (let index = 0; index < b.length; index++) {
         const current = b[index];
         const next = b[(index + 1) % b.length];
-        if (isInsideRect === true && isLeftOfLine(current, next, a.position) === false) {
+        if (isInsideRect === true && isLeftOfLine(current, next, a) === false) {
             isInsideRect = false;
         }
-        const dist2 = distanceToSegmentSquared(current, next, a.position);
+        const dist2 = distanceToSegmentSquared(current, next, a);
         if (dist2 < radius2) {
             isWithinRadius = true;
             break;
@@ -155,14 +157,16 @@ export function distanceToSegmentSquared(v: ReadonlyVector2D, w: ReadonlyVector2
 }
 
 /**
- * Checks if two circles overlap.
+ * Checks if two circles, `a` and `b` overlap.
+ * @param a Position of `a` 
+ * @param ar Radius of `a`
+ * @param b Position of `b`
+ * @param br Radius of `b`
+ * @returns 
  */
-export function circleIntersect(a: circle2D, b: circle2D): boolean {
-    const x = (a.position.x - b.position.x);
-    const y = (a.position.y - b.position.y);
-
-    const ar = a.radius;
-    const br = b.radius;
+export function circleIntersect(a: ReadonlyVector2D, ar: number, b: ReadonlyVector2D, br: number): boolean {
+    const x = (a.x - b.x);
+    const y = (a.y - b.y);
     
     const distsqr = (x * x) + (y * y);
     const radsqr = (ar + br) * (ar + br);
@@ -170,3 +174,39 @@ export function circleIntersect(a: circle2D, b: circle2D): boolean {
     return (distsqr <= radsqr);
 }
 
+/**
+ * Checks if two AABBs intersect.
+ * @param a 
+ * @param b 
+ * @returns `false` if the two AABBs don't intersect, `true` if they are.
+ */
+export function AABBIntersect(a: AABB, b: AABB) {
+    const aw = a[1].x;
+    const ah = a[1].y;
+    const ax = a[0].x;
+    const ay = a[0].y;
+
+    const bx = b[0].x;
+    const by = b[0].y;
+    const bw = b[1].x;
+    const bh = b[1].y;
+
+    const aminx = ax - aw;
+    const amaxx = ax + aw;
+    const aminy = ay - ah;
+    const amaxy = ay + ah;
+
+    const bminx = bx - bw;
+    const bmaxx = bx + bw;
+    const bminy = by - bh;
+    const bmaxy = by + bh;
+
+    const collision = (
+        aminx < bmaxx &&
+        amaxx > bminx &&
+        aminy < bmaxy &&
+        amaxy > bminy
+    );
+
+    return collision;
+}

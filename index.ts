@@ -1,5 +1,6 @@
 //-----------------------------
 // Engine exports
+
 //-----------------------------
 export {
     default as EntityEngine,
@@ -16,9 +17,8 @@ export { Vector2D } from "./lib/Math/Vector2D.js"
 //-----------------------------
 // Colliders
 //-----------------------------
-export { RectCollider } from "./lib/Entities/Collision/Colliders/Rectangle.js"
-export { CircleCollider } from "./lib/Entities/Collision/Colliders/Circle.js"
-export { Collider } from "./lib/Entities/Collision/Colliders/Collider.js"
+export { Collider2D } from "./lib/Entities/Attributes/Collider2D.js";
+export { CircleShape2D, RectShape2D, PolyShape2D } from "./lib/Math/collision/shapes.js";
 //-----------------------------
 // Graphics
 //-----------------------------
@@ -39,16 +39,12 @@ export {
 } from "./lib/Sprites/AnimatedSprite.js"
 export {
     CanvasRenderer,
-    RendererOptions
+    type RendererOptions
 } from "./lib/Graphics/CanvasRenderer.js"
-export {
-    drawRect,
-    drawCircle
-} from "./lib/Graphics/Renderer.js"
 //-----------------------------
 // Type exports
 //-----------------------------
-export {
+export type {
     vector2D,
     circle2D,
     HexColor,

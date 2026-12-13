@@ -82,7 +82,11 @@ export interface RendererOptions {
      */
     drawColliders?: boolean;
     /**
-     * Sets whether entities' bounds should be drawn on top of their sprites.
+     * Sets whether colliders' bounding shapes should be drawn.
      */
-    drawEntityBounds?: boolean;
+    drawColliderBounds?: boolean;
+    /**
+     * Sets whether entities' render bounds should be drawn on top of their sprites.
+     */
+    drawRenderBounds?: boolean;
 };

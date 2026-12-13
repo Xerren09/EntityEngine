@@ -4,8 +4,6 @@ import { Vector2D } from '../Math/Vector2D.js';
 import type { TextureResource } from '../Sprites/TextureResource.js';
 import type AnimatedSprite from '../Sprites/AnimatedSprite.js';
 import type Sprite from '../Sprites/Sprite.js';
-import type { Collider } from './Collision/Colliders/Collider.js';
-import { CollisionResolver } from './Collision/Resolver.js';
 import { Transform2D } from '../Math/Transform2D.js';
 
 /**
@@ -63,11 +61,6 @@ export default class Entity {
      */
     public Sprite?: Sprite | AnimatedSprite;
 
-    /**
-     * The entity's attached {@link Collider}.
-     * Colliders allow the engine to detect when two entities interact.
-     */
-    public Collider?: Collider;
 
     /**
      * @param id The entity's unique ID. Note that this only has to be unique within a given Engine instance. ID collisions will be checked when adding the entity to an instance.
@@ -124,27 +117,17 @@ export default class Entity {
             this.transform.y += dy * step;
         }
         else {
-            this.transform.x = targetCoordinates.x;
-            this.transform.y = targetCoordinates.y;
+            this.transform.setTranslation(targetCoordinates);
         }
-    }
-
-    /**
-     * Determines if this entity's collider is interesting with the target's, if both have colliders.
-     * @param target 
-     * @returns `true` is the two entity's colliders intersect, `false` if they don't. Also returns `false` if either or neither have no colliders attached.
-     */
-    public IsIntersecting(target: Entity): boolean {
-        return CollisionResolver(this, target);
     }
 
     /**
      * See {@link IEntityAttribute} for updated properties.
      */
-    protected updateAttributes() {
+    /*protected updateAttributes() {
         for (let index = 0; index < this.attributes.length; index++) {
             const attribute = this.attributes[index];
             attribute.onTransformChange();
         }
-    }
+    }*/
 }

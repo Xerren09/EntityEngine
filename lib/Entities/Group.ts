@@ -1,5 +1,6 @@
-import { vector2D } from "../Types/Types";
-import Entity from "./Entity";
+import type { vector2D } from "../Types/Types";
+import { Collider2D } from "./Attributes/Collider2D";
+import type Entity from "./Entity";
 
 export default class EntityGroup {
     private _items: Entity[] = [];
@@ -34,22 +35,26 @@ export default class EntityGroup {
         }
     }
 
+    /*
     public IsIntersecting(target: Entity): boolean {
         for (const item of this._items) {
-            let res = item.IsIntersecting(target);
-            if (res) {
+            Collider2D.getIntersections(item, target);
+            const res = item.GetIntersections(target);
+            if (res !== undefined && res.size !== 0) {
                 return true;
             }
         }
         return false;
     }
+    */
 
-    public GetIntersections(target: Entity): Entity[] {
-        let res: Entity[] = [];
+    public GetIntersections(target: Entity): Map<Entity, Map<Collider2D, Collider2D[]>> | undefined {
+        let res: Map<Entity, Map<Collider2D, Collider2D[]>> | undefined;
         for (const item of this._items) {
-            let chk = item.IsIntersecting(target);
-            if (chk) {
-                res.push(item);
+            const intersections = Collider2D.getIntersections(item, target);
+            if (intersections) {
+                res ??= new Map();
+                res.set(item, intersections);
             }
         }
         return res;

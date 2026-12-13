@@ -154,7 +154,7 @@ export default class EntityEngine {
             this.dispatchEngineEvent(ENGINE_EVENTS.update, this._frameTime);
             this._timings.frameUpdate();
             // Run rendering pass
-            Render(this.Renderer, this.Entities);
+            Render(this.Renderer, this.Entities["_list"]);
             this._timings.frameRender();
             // Call `customRender` handlers
             this.dispatchEngineEvent(ENGINE_EVENTS.customRender, this.Renderer.context);
