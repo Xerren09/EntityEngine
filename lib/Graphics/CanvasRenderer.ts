@@ -90,3 +90,5 @@ export interface RendererOptions {
      */
     drawRenderBounds?: boolean;
 };
+
+export type RenderingContext2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
